@@ -247,6 +247,23 @@ namespace BusinessLogic
             _repo.Sacuvaj(_baza);
             return "OK";
         }
+        public Trener? VratiNajboljegTrenera()
+        {
+            string? sampion = VratiSampiona();
+            if (string.IsNullOrEmpty(sampion)) return null;
+
+            var par = _repo.VratiTrenere()
+                .FirstOrDefault(x => x.NazivTima.Equals(sampion, StringComparison.OrdinalIgnoreCase));
+
+            return par.Trener;
+        }
+        public Korisnik? PrijaviKorisnika(string korisnickoIme, string lozinka)
+        {
+            if (string.IsNullOrWhiteSpace(korisnickoIme) || string.IsNullOrWhiteSpace(lozinka))
+                return null;
+
+            return _repo.ProveriKorisnika(korisnickoIme.Trim(), lozinka.Trim());
+        }
 
         private void ProveriIGenerisiFinale()
         {
@@ -265,6 +282,27 @@ namespace BusinessLogic
                     Faza = "Finale"
                 });
             }
+        }
+        public string AzurirajKdaIgraca(string nadimak, double noviKda)
+        {
+            if (string.IsNullOrWhiteSpace(nadimak))
+                return "Kliknite na igrača u tabeli kome želite da izmenite KDA.";
+
+            if (noviKda < 0 || noviKda > 20)
+                return "KDA mora biti broj između 0 i 20 (npr. 1.45).";
+
+            string cistNadimak = nadimak.Trim();
+            bool uspeh = _repo.AzurirajKdaIgraca(cistNadimak, noviKda);
+            if (!uspeh)
+                return "Igrač sa zadatim nadimkom nije pronađen u bazi.";
+
+            var igracUMemoriji = PretraziIgrace("")
+                .FirstOrDefault(i => i.Nadimak.Equals(cistNadimak, StringComparison.OrdinalIgnoreCase));
+
+            if (igracUMemoriji != null) 
+                igracUMemoriji.KDA = noviKda;
+
+            return "OK";
         }
 
         public Igrac? VratiMVP() => _baza.Timovi.SelectMany(t => t.Igraci).OrderByDescending(i => i.KDA).FirstOrDefault();
