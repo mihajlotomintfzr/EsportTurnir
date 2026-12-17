@@ -246,11 +246,20 @@ namespace Data
             using var r = cmd.ExecuteReader();
             if (r.Read())
             {
+                string dbUser = r.GetString(0);
+                string dbPass = r.GetString(1);
+                string dbUloga = r.GetString(2);
+
+                // Ispravka TC-01: strogo poređenje velikih i malih slova za korisničko ime i lozinku
+                if (!string.Equals(dbUser, korisnickoIme, StringComparison.Ordinal) ||
+                    !string.Equals(dbPass, lozinka, StringComparison.Ordinal))
+                    return null;
+
                 return new Korisnik
                 {
-                    KorisnickoIme = r.GetString(0),
-                    Lozinka = r.GetString(1),
-                    Uloga = r.GetString(2)
+                    KorisnickoIme = dbUser,
+                    Lozinka = dbPass,
+                    Uloga = dbUloga
                 };
             }
 
