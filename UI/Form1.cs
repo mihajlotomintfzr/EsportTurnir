@@ -3,13 +3,13 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using BusinessLogic;
+using Models;
 
 namespace UI
 {
     public partial class Form1 : Form
     {
         private readonly TurnirService _servis = new();
-
         public Form1()
         {
             InitializeComponent();
@@ -28,6 +28,7 @@ namespace UI
                 MessageBox.Show(res, "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
             txtNoviTim.Clear();
             OsveziSve();
         }
@@ -40,9 +41,13 @@ namespace UI
                 MessageBox.Show("Izaberite tim iz padajuće liste koji želite da obrišete.");
                 return;
             }
+
             var potvrda = MessageBox.Show(
-                $"Da li ste sigurni da želite da obrišete tim '{nazivTima}' i sve njegove igrače?",
-                "Potvrda brisanja", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                $"Da li ste sigurni da želite da obrišete tim '{nazivTima}', sve njegove igrače, trenera i mečeve?",
+                "Potvrda brisanja",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
             if (potvrda != DialogResult.Yes) return;
 
             var res = _servis.ObrisiTim(nazivTima);
@@ -51,6 +56,7 @@ namespace UI
                 MessageBox.Show(res, "Greška", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+
             OsveziSve();
         }
 
@@ -63,6 +69,7 @@ namespace UI
                 MessageBox.Show("Unesite validan KDA broj (npr. 1.25).", "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
             if (kda < 0 || kda > 20)
             {
                 MessageBox.Show("KDA mora biti broj između 0 i 20 (npr. 1.25).", "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -90,10 +97,14 @@ namespace UI
                 MessageBox.Show("Kliknite na igrača u tabeli kog želite da obrišete.");
                 return;
             }
+
             string nadimak = dgvIgraci.CurrentRow.Cells["Nadimak"].Value?.ToString() ?? "";
             var potvrda = MessageBox.Show(
                 $"Da li ste sigurni da želite da obrišete igrača '{nadimak}'?",
-                "Potvrda brisanja", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                "Potvrda brisanja",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
             if (potvrda != DialogResult.Yes) return;
 
             var res = _servis.ObrisiIgraca(nadimak);
@@ -102,12 +113,96 @@ namespace UI
                 MessageBox.Show(res, "Greška", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+
+            OsveziSve();
+        }
+
+        private void btnDodajTrenera_Click(object? sender, EventArgs e)
+        {
+            if (!int.TryParse(txtTrenerIskustvo.Text.Trim(), out int iskustvo))
+            {
+                MessageBox.Show("Unesite validan broj godina iskustva (ceo broj, npr. 5).", "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var res = _servis.DodajTrenera(
+                cmbTrenerTim.Text,
+                txtTrenerIme.Text,
+                txtTrenerPrezime.Text,
+                txtTrenerNadimak.Text,
+                iskustvo);
+
+            if (res != "OK")
+            {
+                MessageBox.Show(res, "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            txtTrenerIme.Clear();
+            txtTrenerPrezime.Clear();
+            txtTrenerNadimak.Clear();
+            txtTrenerIskustvo.Clear();
+            OsveziSve();
+        }
+
+        private void btnObrisiTrenera_Click(object? sender, EventArgs e)
+        {
+            if (dgvTreneri.CurrentRow == null)
+            {
+                MessageBox.Show("Kliknite na trenera u tabeli kog želite da obrišete.");
+                return;
+            }
+
+            string nadimak = dgvTreneri.CurrentRow.Cells["Nadimak"].Value?.ToString() ?? "";
+            var potvrda = MessageBox.Show(
+                $"Da li ste sigurni da želite da obrišete trenera '{nadimak}'?",
+                "Potvrda brisanja",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (potvrda != DialogResult.Yes) return;
+
+            var res = _servis.ObrisiTrenera(nadimak);
+            if (res != "OK")
+            {
+                MessageBox.Show(res, "Greška", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             OsveziSve();
         }
 
         private void txtPretraga_TextChanged(object? sender, EventArgs e)
         {
             OsveziIgrace();
+        }
+
+        private void btnGenGrupe_Click(object? sender, EventArgs e)
+        {
+            var res = _servis.GenerisiGrupnuFazu();
+            MessageBox.Show(res == "OK" ? "Grupna faza je uspešno generisana!" : res);
+            OsveziSve();
+        }
+
+        private void btnGenPlejof_Click(object? sender, EventArgs e)
+        {
+            var res = _servis.GenerisiPlejof();
+            MessageBox.Show(res == "OK" ? "Plej-of polufinala su uspešno generisana!" : res);
+            OsveziSve();
+        }
+
+        private void btnSacuvajRez_Click(object? sender, EventArgs e)
+        {
+            if (dgvMecevi.CurrentRow?.Cells["Id"].Value is not int id) return;
+
+            var res = _servis.UnesiRezultat(id, (int)numRezA.Value, (int)numRezB.Value);
+            if (res != "OK")
+            {
+                MessageBox.Show(res, "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            OsveziSve();
         }
 
         private void OsveziIgrace()
@@ -120,10 +215,47 @@ namespace UI
 
         private void OsveziSve()
         {
-            var naziviTimova = _servis.VratiTimove().Select(t => t.Naziv).ToList();
+            var timovi = _servis.VratiSortiranuTabelu();
+            var naziviTimova = timovi.Select(t => t.Naziv).ToList();
+
             cmbTimovi.DataSource = null;
             cmbTimovi.DataSource = naziviTimova;
+
+            cmbTrenerTim.DataSource = null;
+            cmbTrenerTim.DataSource = naziviTimova.ToList();
+
             OsveziIgrace();
+
+            dgvTreneri.DataSource = _servis.VratiTrenere()
+                .Select(x => new
+                {
+                    x.Trener.Nadimak,
+                    x.Trener.Ime,
+                    x.Trener.Prezime,
+                    GodineIskustva = x.Trener.GodineIskustva,
+                    Tim = x.NazivTima
+                })
+                .ToList();
+
+            dgvTabela.DataSource = timovi
+                .Select(t => new { t.Naziv, t.Pobede, t.Porazi, t.RazlikaRundi, t.Bodovi })
+                .ToList();
+
+            dgvMecevi.DataSource = _servis.VratiMeceve()
+                .Select(m => new { m.Id, m.TipMeca, m.TimA, m.RezultatA, m.RezultatB, m.TimB, m.Pobednik })
+                .ToList();
+
+            var mvp = _servis.VratiMVP();
+            string mvpTekst = mvp != null
+                ? $"★ MVP turnira: {mvp.Nadimak} ({mvp.NazivTima}, KDA: {mvp.KDA:F2})"
+                : "★ MVP turnira: Nema igrača";
+
+            var sampion = _servis.VratiSampiona();
+            string sampionTekst = !string.IsNullOrEmpty(sampion)
+                ? $"★ Šampion turnira: {sampion}"
+                : "★ Šampion turnira: Još nije odlučen";
+
+            lblMvp.Text = mvpTekst + Environment.NewLine + sampionTekst;
         }
     }
 }
