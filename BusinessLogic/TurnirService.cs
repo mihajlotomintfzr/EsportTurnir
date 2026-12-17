@@ -269,18 +269,30 @@ namespace BusinessLogic
         {
             var pf1 = _baza.Mecevi.OfType<EliminacioniMec>().FirstOrDefault(m => m.Faza == "Polufinale 1");
             var pf2 = _baza.Mecevi.OfType<EliminacioniMec>().FirstOrDefault(m => m.Faza == "Polufinale 2");
-            bool vecPostojiFinale = _baza.Mecevi.OfType<EliminacioniMec>().Any(m => m.Faza == "Finale");
+            var finale = _baza.Mecevi.OfType<EliminacioniMec>().FirstOrDefault(m => m.Faza == "Finale");
 
-            if (pf1 != null && pf2 != null && pf1.Odigran && pf2.Odigran && !vecPostojiFinale)
+            if (pf1 != null && pf2 != null && pf1.Odigran && pf2.Odigran)
             {
-                int nextId = _baza.Mecevi.Max(m => m.Id) + 1;
-                _baza.Mecevi.Add(new EliminacioniMec
+                if (finale == null)
                 {
-                    Id = nextId,
-                    TimA = pf1.Pobednik,
-                    TimB = pf2.Pobednik,
-                    Faza = "Finale"
-                });
+                    int nextId = _baza.Mecevi.Max(m => m.Id) + 1;
+                    _baza.Mecevi.Add(new EliminacioniMec
+                    {
+                        Id = nextId,
+                        TimA = pf1.Pobednik,
+                        TimB = pf2.Pobednik,
+                        Faza = "Finale"
+                    });
+                }
+                else if (finale.TimA != pf1.Pobednik || finale.TimB != pf2.Pobednik)
+                {
+                    // Ispravka TC-04: ažuriranje učesnika finala nakon izmene polufinala
+                    finale.TimA = pf1.Pobednik;
+                    finale.TimB = pf2.Pobednik;
+                    finale.RezultatA = 0;
+                    finale.RezultatB = 0;
+                    finale.Odigran = false;
+                }
             }
         }
         public string AzurirajKdaIgraca(string nadimak, double noviKda)
