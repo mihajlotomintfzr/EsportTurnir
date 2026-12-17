@@ -10,9 +10,31 @@ namespace UI
     public partial class Form1 : Form
     {
         private readonly TurnirService _servis = new();
-        public Form1()
+        private readonly Korisnik? _korisnik;
+
+        public Form1() : this(null) { }
+
+        public Form1(Korisnik? korisnik)
         {
             InitializeComponent();
+            _korisnik = korisnik;
+
+            if (_korisnik != null)
+            {
+                Text = $"E-Sport Turnir Menadžer — Prijavljeni korisnik: {_korisnik.KorisnickoIme} ({_korisnik.Uloga})";
+
+                bool jeAdmin = _korisnik.Uloga.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+                btnDodajTim.Enabled = jeAdmin;
+                btnObrisiTim.Enabled = jeAdmin;
+                btnDodajIgraca.Enabled = jeAdmin;
+                btnObrisiIgraca.Enabled = jeAdmin;
+                btnAzurirajKda.Enabled = jeAdmin;
+                btnDodajTrenera.Enabled = jeAdmin;
+                btnObrisiTrenera.Enabled = jeAdmin;
+                btnGenGrupe.Enabled = jeAdmin;
+                btnGenPlejof.Enabled = jeAdmin;
+                btnSacuvajRez.Enabled = jeAdmin;
+            }
         }
 
         private void Form1_Load(object? sender, EventArgs e)
@@ -115,6 +137,45 @@ namespace UI
             }
 
             OsveziSve();
+        }
+
+        private void btnAzurirajKda_Click(object? sender, EventArgs e)
+        {
+            if (dgvIgraci.CurrentRow == null)
+            {
+                MessageBox.Show("Kliknite na igrača u tabeli kome želite da izmenite KDA.", "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string kdaTekst = txtNoviKda.Text.Trim().Replace(',', '.');
+            if (!double.TryParse(kdaTekst, NumberStyles.Any, CultureInfo.InvariantCulture, out double noviKda) ||
+                double.IsNaN(noviKda) || double.IsInfinity(noviKda))
+            {
+                MessageBox.Show("Unesite validan novi KDA broj (npr. 1.45).", "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string nadimak = dgvIgraci.CurrentRow.Cells["Nadimak"].Value?.ToString() ?? "";
+            var res = _servis.AzurirajKdaIgraca(nadimak, noviKda);
+            if (res != "OK")
+            {
+                MessageBox.Show(res, "Upozorenje", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            MessageBox.Show($"KDA igrača '{nadimak}' je uspešno ažuriran na {noviKda:F2}.", "Uspešna izmena", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            txtNoviKda.Clear();
+            OsveziSve();
+        }
+
+        private void dgvIgraci_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dgvIgraci.CurrentRow != null)
+            {
+                var kdaVal = dgvIgraci.CurrentRow.Cells["KDA"].Value;
+                if (kdaVal != null)
+                    txtNoviKda.Text = Convert.ToDouble(kdaVal).ToString("0.00", CultureInfo.InvariantCulture);
+            }
         }
 
         private void btnDodajTrenera_Click(object? sender, EventArgs e)
@@ -251,11 +312,19 @@ namespace UI
                 : "★ MVP turnira: Nema igrača";
 
             var sampion = _servis.VratiSampiona();
+            var najboljiTrener = _servis.VratiNajboljegTrenera();
+
             string sampionTekst = !string.IsNullOrEmpty(sampion)
                 ? $"★ Šampion turnira: {sampion}"
                 : "★ Šampion turnira: Još nije odlučen";
 
-            lblMvp.Text = mvpTekst + Environment.NewLine + sampionTekst;
+            string trenerTekst = najboljiTrener != null
+                ? $"   |   ★ Najbolji trener: {najboljiTrener.Nadimak} ({najboljiTrener.Ime} {najboljiTrener.Prezime})"
+                : (!string.IsNullOrEmpty(sampion)
+                    ? "   |   ★ Najbolji trener: Šampionski tim nema trenera"
+                    : "   |   ★ Najbolji trener: Još nije odlučen");
+
+            lblMvp.Text = mvpTekst + Environment.NewLine + sampionTekst + trenerTekst;
         }
     }
 }

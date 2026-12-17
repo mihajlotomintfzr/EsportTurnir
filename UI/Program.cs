@@ -9,7 +9,12 @@ namespace UI
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+
+            using var login = new LoginForm();
+            if (login.ShowDialog() == DialogResult.OK)
+            {
+                Application.Run(new Form1(login.UlogovaniKorisnik));
+            }
         }
     }
 }

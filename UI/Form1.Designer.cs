@@ -24,6 +24,9 @@ namespace UI
             tabControl1 = new System.Windows.Forms.TabControl();
             tabTimovi = new System.Windows.Forms.TabPage();
             dgvIgraci = new System.Windows.Forms.DataGridView();
+            btnAzurirajKda = new System.Windows.Forms.Button();
+            txtNoviKda = new System.Windows.Forms.TextBox();
+            lblNoviKda = new System.Windows.Forms.Label();
             btnObrisiIgraca = new System.Windows.Forms.Button();
             btnDodajIgraca = new System.Windows.Forms.Button();
             txtKda = new System.Windows.Forms.TextBox();
@@ -113,6 +116,9 @@ namespace UI
             // tabTimovi
             tabTimovi.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
             tabTimovi.Controls.Add(dgvIgraci);
+            tabTimovi.Controls.Add(btnAzurirajKda);
+            tabTimovi.Controls.Add(txtNoviKda);
+            tabTimovi.Controls.Add(lblNoviKda);
             tabTimovi.Controls.Add(btnObrisiIgraca);
             tabTimovi.Controls.Add(btnDodajIgraca);
             tabTimovi.Controls.Add(txtKda);
@@ -298,6 +304,36 @@ namespace UI
             btnObrisiIgraca.UseVisualStyleBackColor = false;
             btnObrisiIgraca.Click += btnObrisiIgraca_Click;
 
+            // lblNoviKda
+            lblNoviKda.AutoSize = true;
+            lblNoviKda.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            lblNoviKda.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            lblNoviKda.Location = new System.Drawing.Point(15, 117);
+            lblNoviKda.Name = "lblNoviKda";
+            lblNoviKda.Text = "Novi KDA (izabrani igrač):";
+
+            // txtNoviKda
+            txtNoviKda.Location = new System.Drawing.Point(175, 113);
+            txtNoviKda.Name = "txtNoviKda";
+            txtNoviKda.PlaceholderText = "npr. 1.45";
+            txtNoviKda.Size = new System.Drawing.Size(85, 24);
+            txtNoviKda.TabIndex = 12;
+
+            // btnAzurirajKda
+            btnAzurirajKda.BackColor = System.Drawing.Color.FromArgb(217, 119, 6);
+            btnAzurirajKda.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnAzurirajKda.FlatAppearance.BorderSize = 0;
+            btnAzurirajKda.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnAzurirajKda.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            btnAzurirajKda.ForeColor = System.Drawing.Color.White;
+            btnAzurirajKda.Location = new System.Drawing.Point(268, 111);
+            btnAzurirajKda.Name = "btnAzurirajKda";
+            btnAzurirajKda.Size = new System.Drawing.Size(130, 29);
+            btnAzurirajKda.TabIndex = 13;
+            btnAzurirajKda.Text = "Ažuriraj KDA";
+            btnAzurirajKda.UseVisualStyleBackColor = false;
+            btnAzurirajKda.Click += btnAzurirajKda_Click;
+
             // dgvIgraci
             dgvIgraci.AllowUserToAddRows = false;
             dgvIgraci.AlternatingRowsDefaultCellStyle = altRowStyle;
@@ -320,6 +356,7 @@ namespace UI
             dgvIgraci.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             dgvIgraci.Size = new System.Drawing.Size(925, 405);
             dgvIgraci.TabIndex = 14;
+            dgvIgraci.CellClick += dgvIgraci_CellClick;
 
             // tabTreneri
             tabTreneri.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
@@ -684,6 +721,9 @@ namespace UI
         private System.Windows.Forms.TextBox txtKda;
         private System.Windows.Forms.Button btnDodajIgraca;
         private System.Windows.Forms.Button btnObrisiIgraca;
+        private System.Windows.Forms.Label lblNoviKda;
+        private System.Windows.Forms.TextBox txtNoviKda;
+        private System.Windows.Forms.Button btnAzurirajKda;
         private System.Windows.Forms.DataGridView dgvIgraci;
 
         private System.Windows.Forms.TabPage tabTreneri;
