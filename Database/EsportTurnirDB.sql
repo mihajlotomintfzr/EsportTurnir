@@ -48,3 +48,15 @@ CREATE TABLE Mec (
     CONSTRAINT CK_Mec_RazlicitiTimovi CHECK (TimA <> TimB)
 );
 GO
+
+CREATE TABLE Korisnik (
+    KorisnickoIme NVARCHAR(50) PRIMARY KEY,
+    Lozinka NVARCHAR(100) NOT NULL,
+    Uloga NVARCHAR(50) NOT NULL
+);
+GO
+
+INSERT INTO Korisnik (KorisnickoIme, Lozinka, Uloga)
+VALUES ('admin', 'admin123', 'Admin'),
+       ('gost', 'gost123', 'Gledalac');
+GO

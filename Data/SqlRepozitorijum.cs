@@ -222,6 +222,52 @@ namespace Data
             cmd.Parameters.AddWithValue("@nad", nadimak);
             cmd.ExecuteNonQuery();
         }
+        public Korisnik? ProveriKorisnika(string korisnickoIme, string lozinka)
+        {
+            using var con = KreirajKonekciju();
+            con.Open();
+
+            using (var cmdCheck = new SqlCommand("SELECT COUNT(*) FROM Korisnik", con))
+            {
+                int broj = (int)cmdCheck.ExecuteScalar()!;
+                if (broj == 0)
+                {
+                    using var cmdSeed = new SqlCommand(
+                        "INSERT INTO Korisnik (KorisnickoIme, Lozinka, Uloga) VALUES ('admin', 'admin123', 'Admin'), ('gost', 'gost123', 'Gledalac')", con);
+                    cmdSeed.ExecuteNonQuery();
+                }
+            }
+
+            using var cmd = new SqlCommand(
+                "SELECT KorisnickoIme, Lozinka, Uloga FROM Korisnik WHERE KorisnickoIme = @user AND Lozinka = @pass", con);
+            cmd.Parameters.AddWithValue("@user", korisnickoIme);
+            cmd.Parameters.AddWithValue("@pass", lozinka);
+
+            using var r = cmd.ExecuteReader();
+            if (r.Read())
+            {
+                return new Korisnik
+                {
+                    KorisnickoIme = r.GetString(0),
+                    Lozinka = r.GetString(1),
+                    Uloga = r.GetString(2)
+                };
+            }
+
+            return null;
+        }
+        public bool AzurirajKdaIgraca(string nadimak, double noviKda)
+        {
+            using var con = KreirajKonekciju();
+            con.Open();
+
+            using var cmd = new SqlCommand(
+                "UPDATE Igrac SET KDA = @kda WHERE Nadimak = @nadimak", con);
+            cmd.Parameters.AddWithValue("@kda", noviKda);
+            cmd.Parameters.AddWithValue("@nadimak", nadimak);
+
+            return cmd.ExecuteNonQuery() > 0;
+        }
         private void InicijalizujTestneTrenere()
         {
             var testTreneri = new[]
