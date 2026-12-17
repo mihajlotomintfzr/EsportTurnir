@@ -1,0 +1,62 @@
+CREATE DATABASE EsportTurnirDB;
+GO
+USE EsportTurnirDB;
+GO
+
+CREATE TABLE Tim (
+    Naziv NVARCHAR(100) PRIMARY KEY,
+    Bodovi INT NOT NULL DEFAULT 0,
+    Pobede INT NOT NULL DEFAULT 0,
+    Porazi INT NOT NULL DEFAULT 0,
+    RazlikaRundi INT NOT NULL DEFAULT 0
+);
+GO
+
+CREATE TABLE Igrac (
+    Nadimak NVARCHAR(100) PRIMARY KEY,
+    Ime NVARCHAR(100) NOT NULL,
+    Prezime NVARCHAR(100) NOT NULL DEFAULT '',
+    Uloga NVARCHAR(50) NOT NULL DEFAULT 'Rifler',
+    KDA FLOAT NOT NULL DEFAULT 1.0,
+    NazivTima NVARCHAR(100) NOT NULL,
+    CONSTRAINT FK_Igrac_Tim FOREIGN KEY (NazivTima) REFERENCES Tim(Naziv)
+);
+GO
+
+CREATE TABLE Trener (
+    Nadimak NVARCHAR(100) PRIMARY KEY,
+    Ime NVARCHAR(100) NOT NULL,
+    Prezime NVARCHAR(100) NOT NULL DEFAULT '',
+    GodineIskustva INT NOT NULL DEFAULT 0,
+    NazivTima NVARCHAR(100) NOT NULL,
+    CONSTRAINT FK_Trener_Tim FOREIGN KEY (NazivTima) REFERENCES Tim(Naziv)
+);
+GO
+
+CREATE TABLE Mec (
+    Id INT PRIMARY KEY,
+    Tip NVARCHAR(50) NOT NULL,
+    TimA NVARCHAR(100) NOT NULL,
+    TimB NVARCHAR(100) NOT NULL,
+    RezultatA INT NOT NULL DEFAULT 0,
+    RezultatB INT NOT NULL DEFAULT 0,
+    Odigran BIT NOT NULL DEFAULT 0,
+    Kolo INT NULL,
+    Faza NVARCHAR(50) NULL,
+    CONSTRAINT FK_Mec_TimA FOREIGN KEY (TimA) REFERENCES Tim(Naziv),
+    CONSTRAINT FK_Mec_TimB FOREIGN KEY (TimB) REFERENCES Tim(Naziv),
+    CONSTRAINT CK_Mec_RazlicitiTimovi CHECK (TimA <> TimB)
+);
+GO
+
+CREATE TABLE Korisnik (
+    KorisnickoIme NVARCHAR(50) PRIMARY KEY,
+    Lozinka NVARCHAR(100) NOT NULL,
+    Uloga NVARCHAR(50) NOT NULL
+);
+GO
+
+INSERT INTO Korisnik (KorisnickoIme, Lozinka, Uloga)
+VALUES ('admin', 'admin123', 'Admin'),
+       ('gost', 'gost123', 'Gledalac');
+GO
